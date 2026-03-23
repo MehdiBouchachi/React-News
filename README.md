@@ -1,4 +1,4 @@
-# React Dispatch — Workshop Session 02
+# React Dispatch — Workshop Session 03
 
 > **Hooks & API Integration** · A real-world React project built live in a 2–3 hour workshop session.
 
