@@ -1,71 +1,58 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import Header from "./components/Header.jsx";
 import Toolbar from "./components/Toolbar.jsx";
 import Feed from "./components/Feed.jsx";
+import EmptyState from "./components/EmptyState.jsx";
 import LoadingState from "./components/LoadingState.jsx";
 import ErrorState from "./components/ErrorState.jsx";
-import EmptyState from "./components/EmptyState.jsx";
+import { usePosts } from "./hooks/usePosts.js";
 
-import { API_URL } from "./helpers/constants.js";
-
-// ─── App ──────────────────────────────────────────────────────────────────────
+// ─── App (Clean / No Fetching)
 
 export default function App() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // final version of App with usePosts hook
+  const { posts, isLoading, error } = usePosts();
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(6);
 
-  useEffect(() => {
-    async function fetchPosts() {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await fetch(API_URL);
-        if (!res.ok) throw new Error(`DEV.to API error: ${res.status}`);
-        const data = await res.json();
-        setPosts(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchPosts();
-  }, []);
-
+  // loading; error; and posts come from API
+  // ─── Filtering
   const filtered = posts.filter(
-    (p) =>
-      p.title.toLowerCase().includes(search.toLowerCase()) ||
-      p.description?.toLowerCase().includes(search.toLowerCase()) ||
-      p.tag_list?.some((t) => t.toLowerCase().includes(search.toLowerCase())),
+    (post) =>
+      post.title?.toLowerCase().includes(search.toLowerCase()) ||
+      post.description?.toLowerCase().includes(search.toLowerCase()) ||
+      post.tag_list?.some((tag) =>
+        tag.toLowerCase().includes(search.toLowerCase()),
+      ),
   );
 
+  // ─── Pagination / Limit
   const visible = limit === "All" ? filtered : filtered.slice(0, limit);
 
   return (
     <div className="page">
-      <Header total={posts.length} online={!loading && !error} />
+      <Header total={posts.length} online={true} />
 
-      {!loading && !error && (
-        <Toolbar
-          search={search}
-          onSearch={setSearch}
-          limit={limit}
-          onLimit={setLimit}
-          visible={visible.length}
-          total={filtered.length}
-        />
-      )}
-
-      {loading && <LoadingState />}
-      {error && <ErrorState message={error} />}
-      {!loading && !error && visible.length === 0 && (
+      <Toolbar
+        search={search}
+        onSearch={setSearch}
+        limit={limit}
+        onLimit={setLimit}
+        visible={visible.length}
+        total={filtered.length}
+      />
+      {
+        {
+          /* Loading , Empty, Error , Success */
+        }
+      }
+      {isLoading && <LoadingState />}
+      {error && <ErrorState />}
+      {!isLoading && !error && visible.length === 0 && (
         <EmptyState search={search} />
       )}
-      {!loading && !error && visible.length > 0 && <Feed posts={visible} />}
+      {visible.length > 0 && <Feed posts={visible} />}
     </div>
   );
 }
